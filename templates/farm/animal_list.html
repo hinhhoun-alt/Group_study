@@ -1,0 +1,23 @@
+{% extends "accounts/base.html" %}
+{% block title %}Animals - SmartFarm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Animals</h1>
+    <a class="btn btn-success" href="{% url 'farm:animal_add' %}">Add animal</a>
+</div>
+<div class="row g-3">
+{% for animal in animals %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h5">{{ animal.name_or_tag }}</h2>
+            <p class="mb-1">{{ animal.species }} · {{ animal.quantity }} · {{ animal.get_status_display }}</p>
+            <p class="text-muted mb-3">{{ animal.breed|default:"No breed specified" }}</p>
+            <a class="btn btn-sm btn-outline-success" href="{% url 'farm:animal_detail' animal.pk %}">View</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'farm:animal_edit' animal.pk %}">Edit</a>
+        </div></div>
+    </div>
+{% empty %}
+    <div class="col-12"><div class="alert alert-light">No animal records yet.</div></div>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "accounts/base.html" %}
+{% block title %}Schedules - SmartFarm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-1">Farm schedule</h1>
+        <p class="text-muted mb-0">Plan and track your farm activities.</p>
+    </div>
+    <a class="btn btn-success" href="{% url 'farm:schedule_add' %}">Add activity</a>
+</div>
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Activity</th>
+                    <th>For</th>
+                    <th>Due</th>
+                    <th>Repeats</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for schedule in schedules %}
+                <tr>
+                    <td>
+                        <strong>{{ schedule.title }}</strong>
+                        <div class="small text-muted">{{ schedule.get_activity_type_display }}</div>
+                    </td>
+                    <td>
+                        {% if schedule.animal %}
+                            {{ schedule.animal.name_or_tag }}
+                        {% elif schedule.crop %}
+                            {{ schedule.crop.vegetable.name }}
+                        {% else %}
+                            <span class="text-muted">General</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ schedule.due_datetime|date:"M j, Y, g:i a" }}</td>
+                    <td>{{ schedule.get_recurrence_display }}</td>
+                    <td>
+                        {% if schedule.status == "done" %}
+                            <span class="badge text-bg-success">Done</span>
+                        {% elif schedule.status == "overdue" %}
+                            <span class="badge text-bg-danger">Overdue</span>
+                        {% else %}
+                            <span class="badge text-bg-warning">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="d-flex justify-content-end gap-2">
+                            {% if schedule.status != "done" %}
+                            <form method="post" action="{% url 'farm:schedule_complete' schedule.pk %}">
+                                {% csrf_token %}
+                                <button class="btn btn-sm btn-outline-success" type="submit">Mark done</button>
+                            </form>
+                            {% endif %}
+                            <a class="btn btn-sm btn-outline-secondary" href="{% url 'farm:schedule_edit' schedule.pk %}">Edit</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-5">
+                    No activities scheduled yet. Add one to start planning your farm work.
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "accounts/base.html" %}
+{% block title %}Sales report - SmartFarm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Sales report</h1>
+    <a class="btn btn-outline-success" href="?format=csv">Export CSV</a>
+</div>
+<div class="row g-3 mb-4">
+<div class="col-md-4"><div class="card"><div class="card-body"><span class="text-muted">Revenue</span><h2>{{ revenue }}</h2></div></div></div>
+<div class="col-md-4"><div class="card"><div class="card-body"><span class="text-muted">Expenses</span><h2>{{ costs }}</h2></div></div></div>
+<div class="col-md-4"><div class="card"><div class="card-body"><span class="text-muted">Profit</span><h2>{{ profit }}</h2></div></div></div>
+</div>
+<div class="row g-3"><div class="col-lg-7"><div class="card"><div class="card-body">
+<h2 class="h5">Expenses</h2><div class="table-responsive"><table class="table">
+<thead><tr><th>Date</th><th>Description</th><th>Amount</th></tr></thead>
+<tbody>{% for expense in expenses %}<tr><td>{{ expense.expense_date }}</td><td>{{ expense.description }}</td><td>{{ expense.amount }}</td></tr>
+{% empty %}<tr><td colspan="3" class="text-muted">No expenses.</td></tr>{% endfor %}</tbody></table></div>
+</div></div></div><div class="col-lg-5"><div class="card"><div class="card-body">
+<h2 class="h5">Add expense</h2><form method="post" class="smartfarm-form">{% csrf_token %}
+{% include "accounts/_form_fields.html" with form=form %}
+<button class="btn btn-success" type="submit">Save</button></form>
+</div></div></div></div>
+{% endblock %}

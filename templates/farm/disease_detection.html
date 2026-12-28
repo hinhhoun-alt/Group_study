@@ -1,0 +1,18 @@
+{% extends "accounts/base.html" %}
+{% block title %}Disease detection - SmartFarm{% endblock %}
+{% block content %}
+<div class="col-lg-8 mx-auto">
+    <div class="card shadow-sm"><div class="card-body p-4">
+        <h1 class="h3">Detect a possible disease</h1>
+        <p class="text-muted">Upload a clear JPG or PNG image (maximum 10 MB). AI predictions are estimates, not diagnoses.</p>
+        <form method="post" enctype="multipart/form-data" class="smartfarm-form">
+            {% csrf_token %}
+            {% include "accounts/_form_fields.html" with form=form %}
+            <button class="btn btn-success" type="submit">Analyze image</button>
+        </form>
+        <div class="alert alert-warning mt-3 mb-0">
+            AI output is not a guaranteed diagnosis and does not replace professional veterinary or agricultural advice.
+        </div>
+    </div></div>
+</div>
+{% endblock %}

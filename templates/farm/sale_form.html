@@ -1,0 +1,28 @@
+{% extends "accounts/base.html" %}
+{% block title %}New sale - SmartFarm{% endblock %}
+{% block content %}
+<div class="col-lg-9 mx-auto"><div class="card shadow-sm"><div class="card-body p-4">
+<h1 class="h3">New sale</h1>
+<form method="post" class="smartfarm-form">{% csrf_token %}
+    {% include "accounts/_form_fields.html" with form=sale_form %}
+    {{ item_formset.management_form }}
+    {% if item_formset.non_form_errors %}<div class="alert alert-danger">{{ item_formset.non_form_errors }}</div>{% endif %}
+    <h2 class="h5">Sale items</h2>
+    {% for item_form in item_formset %}
+    <div class="row g-3 mb-3">
+        <div class="col-md-8">
+            <label for="{{ item_form.product.id_for_label }}">{{ item_form.product.label }}</label>
+            {{ item_form.product }}
+        </div>
+        <div class="col-md-4">
+            <label for="{{ item_form.quantity.id_for_label }}">{{ item_form.quantity.label }}</label>
+            {{ item_form.quantity }}
+        </div>
+        {% if item_form.errors %}<div class="col-12 text-danger small">{{ item_form.errors }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    <button class="btn btn-success" type="submit">Record sale</button>
+    <a class="btn btn-outline-secondary" href="{% url 'farm:sale_list' %}">Cancel</a>
+</form>
+</div></div></div>
+{% endblock %}

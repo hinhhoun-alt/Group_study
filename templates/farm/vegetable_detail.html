@@ -1,0 +1,26 @@
+{% extends "accounts/base.html" %}
+{% block title %}{{ vegetable.name }} - SmartFarm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div><h1 class="h3">{{ vegetable.name }}</h1><p>{{ vegetable.category }} · {{ vegetable.area_sqm }} m²</p></div>
+    <div><a class="btn btn-outline-secondary" href="{% url 'farm:vegetable_edit' vegetable.pk %}">Edit</a>
+    <a class="btn btn-outline-danger" href="{% url 'farm:vegetable_delete' vegetable.pk %}">Delete</a></div>
+</div>
+<div class="row g-3"><div class="col-lg-7"><div class="card"><div class="card-body">
+    <h2 class="h5">Crop records</h2>
+    {% for crop in vegetable.crop_records.all %}
+    <div class="border-bottom py-2">
+        <strong>{{ crop.get_growth_stage_display }}</strong>
+        <span class="text-muted">{{ crop.planting_date }}</span>
+        <p class="mb-0">Harvest: {{ crop.quantity_harvested|default:"Not recorded" }} · {{ crop.get_health_status_display }}</p>
+    </div>
+    {% empty %}<p class="text-muted mb-0">No crop records.</p>{% endfor %}
+</div></div></div>
+<div class="col-lg-5"><div class="card"><div class="card-body">
+    <h2 class="h5">Add crop record</h2>
+    <form method="post" class="smartfarm-form">{% csrf_token %}
+        {% include "accounts/_form_fields.html" with form=form %}
+        <button class="btn btn-success" type="submit">Add record</button>
+    </form>
+</div></div></div></div>
+{% endblock %}

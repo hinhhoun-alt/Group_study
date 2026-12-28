@@ -1,0 +1,39 @@
+{% extends "accounts/base.html" %}
+{% block title %}Checkout - SmartFarm{% endblock %}
+{% block content %}
+<div class="row justify-content-center g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3">Checkout</h1>
+                <p class="text-muted">Ordering from {{ owner.full_name|default:owner.username }}</p>
+                <div class="alert alert-info">
+                    Payment is arranged directly with the farmer. Your order will be recorded as unpaid in the farm's sales system.
+                </div>
+                <form method="post" class="smartfarm-form">
+                    {% csrf_token %}
+                    {% include "accounts/_form_fields.html" with form=form %}
+                    <button class="btn btn-success" type="submit">Place order</button>
+                    <a class="btn btn-outline-secondary" href="{% url 'store_cart' %}">Back to cart</a>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5">Order summary</h2>
+                {% for item in products %}
+                <div class="d-flex justify-content-between gap-3 border-bottom py-2">
+                    <span>{{ item.product.name }} <span class="text-muted">× {{ item.quantity }} {{ item.product.unit }}</span></span>
+                    <span>{{ item.subtotal|floatformat:2 }}</span>
+                </div>
+                {% endfor %}
+                <div class="d-flex justify-content-between fw-semibold pt-3">
+                    <span>Total</span><span>{{ total|floatformat:2 }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

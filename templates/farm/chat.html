@@ -1,0 +1,68 @@
+{% extends "accounts/base.html" %}
+{% block title %}AI farming assistant - SmartFarm{% endblock %}
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-3">
+        <div class="card"><div class="card-body">
+            <form method="post" action="{% url 'farm:chat_new' %}">
+                {% csrf_token %}
+                <button class="btn btn-success w-100" type="submit">New chat</button>
+            </form>
+            <hr>
+            {% for chat_session in sessions %}
+            <a class="d-block text-decoration-none border-bottom py-2"
+               href="{% url 'farm:chat' %}?session={{ chat_session.pk }}">
+                {{ chat_session.title|default:"Farming chat" }}
+            </a>
+            {% empty %}
+            <p class="text-muted mb-0">No chat history.</p>
+            {% endfor %}
+        </div></div>
+    </div>
+    <div class="col-lg-9">
+        <div class="card"><div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h1 class="h4 mb-0">AI farming assistant</h1>
+                <form method="post" class="d-none">
+                    {% csrf_token %}
+                    <input name="language" value="{{ language }}">
+                </form>
+            </div>
+            <div class="border rounded p-3 mb-3" style="min-height:320px; max-height:480px; overflow-y:auto;">
+                {% if session %}
+                    {% for message in session.messages.all %}
+                    <div class="mb-3 {% if message.role == 'assistant' %}text-start{% else %}text-end{% endif %}">
+                        <span class="d-inline-block rounded px-3 py-2 {% if message.role == 'assistant' %}bg-light{% else %}bg-success text-white{% endif %}">
+                            {{ message.message|linebreaksbr }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">Ask a question about animal care, crops, watering, feeding, or prevention.</p>
+                {% endif %}
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="row g-2">
+                    <div class="col-md-3">
+                        <select class="form-select" name="language" aria-label="Chat language">
+                            <option value="en" {% if language == 'en' %}selected{% endif %}>English</option>
+                            <option value="km" {% if language == 'km' %}selected{% endif %}>Khmer</option>
+                        </select>
+                    </div>
+                    <div class="col-md-7">
+                        <input class="form-control" name="message" maxlength="2000"
+                               placeholder="Ask a farming question..." required>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-success w-100" type="submit">Send</button>
+                    </div>
+                </div>
+            </form>
+            <p class="text-muted small mt-3 mb-0">
+                AI answers are general guidance and may be wrong. Do not use them as a guaranteed diagnosis or for medicine doses.
+            </p>
+        </div></div>
+    </div>
+</div>
+{% endblock %}

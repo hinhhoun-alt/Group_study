@@ -1,0 +1,34 @@
+{% extends "accounts/base.html" %}
+{% block title %}{{ animal.name_or_tag }} - SmartFarm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div><h1 class="h3">{{ animal.name_or_tag }}</h1><p>{{ animal.species }} · {{ animal.get_gender_display }} · {{ animal.age_months }} months</p></div>
+    <div>
+        <a class="btn btn-outline-secondary" href="{% url 'farm:animal_edit' animal.pk %}">Edit</a>
+        <a class="btn btn-outline-danger" href="{% url 'farm:animal_delete' animal.pk %}">Delete</a>
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card"><div class="card-body">
+            <h2 class="h5">Health history</h2>
+            {% for record in animal.health_records.all %}
+            <div class="border-bottom py-2">
+                <strong>{{ record.get_record_type_display }}</strong>
+                <span class="text-muted">{{ record.record_date }}</span>
+                <p class="mb-0">{{ record.description }}</p>
+            </div>
+            {% empty %}<p class="text-muted mb-0">No health records.</p>{% endfor %}
+        </div></div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card"><div class="card-body">
+            <h2 class="h5">Add health record</h2>
+            <form method="post" class="smartfarm-form">{% csrf_token %}
+                {% include "accounts/_form_fields.html" with form=form %}
+                <button class="btn btn-success" type="submit">Add record</button>
+            </form>
+        </div></div>
+    </div>
+</div>
+{% endblock %}

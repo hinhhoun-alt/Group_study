@@ -1,0 +1,64 @@
+{% extends "accounts/base.html" %}
+{% block title %}Dashboard - SmartFarm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Farm dashboard</h1>
+    <a class="btn btn-outline-success" href="{% url 'farm:sales_report' %}?format=csv">Export sales CSV</a>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-2"><div class="card h-100"><div class="card-body"><span class="text-muted">Animals</span><h2 class="h4">{{ total_animals }}</h2></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card h-100"><div class="card-body"><span class="text-muted">Vegetables</span><h2 class="h4">{{ vegetable_types }}</h2></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card h-100"><div class="card-body"><span class="text-muted">Harvest qty</span><h2 class="h5">{{ crop_quantity }}</h2></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card h-100"><div class="card-body"><span class="text-muted">Disease alerts</span><h2 class="h4">{{ disease_alerts }}</h2></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card h-100"><div class="card-body"><span class="text-muted">Products sold</span><h2 class="h4">{{ products_sold }}</h2></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card h-100"><div class="card-body"><span class="text-muted">Revenue</span><h2 class="h5">{{ revenue }}</h2></div></div></div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-8"><div class="card h-100"><div class="card-body">
+        <h2 class="h5">Revenue trend</h2><canvas id="revenueChart" height="140"></canvas>
+    </div></div></div>
+    <div class="col-lg-4"><div class="card h-100"><div class="card-body">
+        <h2 class="h5">Upcoming and overdue</h2>
+        {% if overdue_count %}<div class="alert alert-danger py-2">Overdue tasks: {{ overdue_count }}</div>{% endif %}
+        {% for schedule in upcoming %}
+        <div class="border-bottom py-2">
+            <strong>{{ schedule.title }}</strong>
+            <div class="text-muted small">{{ schedule.due_datetime|date:"M d, Y H:i" }} · {{ schedule.get_status_display }}</div>
+        </div>
+        {% empty %}<p class="text-muted">No upcoming activities.</p>{% endfor %}
+    </div></div></div>
+</div>
+<div class="row g-3 mt-1">
+    <div class="col-md-6"><div class="card"><div class="card-body">
+        <h2 class="h5">Top products</h2><canvas id="topProductsChart" height="180"></canvas>
+    </div></div></div>
+    <div class="col-md-6"><div class="card"><div class="card-body">
+        <h2 class="h5">Sales by category</h2><canvas id="categoryChart" height="180"></canvas>
+    </div></div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const monthLabels = {{ month_labels|safe }};
+const monthValues = {{ month_values|safe }};
+const topProductLabels = {{ top_product_labels|safe }};
+const topProductValues = {{ top_product_values|safe }};
+const categoryLabels = {{ category_labels|safe }};
+const categoryValues = {{ category_values|safe }};
+
+new Chart(document.getElementById("revenueChart"), {
+    type: "line",
+    data: {labels: monthLabels, datasets: [{label: "Revenue", data: monthValues, borderColor: "#2E7D32", backgroundColor: "#A5D6A7", fill: true, tension: 0.3}]},
+    options: {responsive: true, plugins: {legend: {display: false}}}
+});
+new Chart(document.getElementById("topProductsChart"), {
+    type: "bar",
+    data: {labels: topProductLabels, datasets: [{label: "Quantity", data: topProductValues, backgroundColor: "#A5D6A7"}]},
+    options: {responsive: true, plugins: {legend: {display: false}}}
+});
+new Chart(document.getElementById("categoryChart"), {
+    type: "doughnut",
+    data: {labels: categoryLabels, datasets: [{data: categoryValues, backgroundColor: ["#2E7D32", "#A5D6A7", "#F9A825", "#6D4C41", "#C62828"]}]},
+    options: {responsive: true}
+});
+</script>
+{% endblock %}

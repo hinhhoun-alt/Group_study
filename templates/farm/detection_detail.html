@@ -1,0 +1,37 @@
+{% extends "accounts/base.html" %}
+{% block title %}Detection result - SmartFarm{% endblock %}
+{% block content %}
+<div class="row g-3">
+<div class="col-lg-6">
+    <div class="card"><img src="{{ detection.image.url }}" class="card-img-top" alt="Uploaded farm subject">
+    <div class="card-body"><p class="text-muted mb-0">Model {{ detection.model_version }} · {{ detection.detected_at }}</p></div></div>
+</div>
+<div class="col-lg-6">
+    <div class="card"><div class="card-body">
+        {% if detection.confidence < 60 %}
+        <h1 class="h4">Uncertain result – please consult an expert</h1>
+        {% else %}
+        <h1 class="h4">{{ detection.disease.name_en|default:"Possible condition" }}</h1>
+        {% endif %}
+        <p><strong>Confidence:</strong> {{ detection.confidence }}%</p>
+        {% if detection.disease %}
+        <p><strong>Symptoms:</strong> {{ detection.disease.symptoms|default:"Not recorded" }}</p>
+        <p><strong>Causes:</strong> {{ detection.disease.causes|default:"Not recorded" }}</p>
+        <p><strong>Prevention:</strong> {{ detection.disease.prevention|default:"Not recorded" }}</p>
+        {% endif %}
+        {% if detection.expert_warning %}
+        <div class="alert alert-danger">Please seek qualified veterinary or agricultural help.</div>
+        {% endif %}
+        <div class="alert alert-warning">
+            AI output is not a guaranteed diagnosis and does not replace professional advice.
+            Medicine names or doses must only come from the approved treatment knowledge base.
+        </div>
+        <form method="post" class="d-flex gap-2">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-success" name="feedback" value="correct">Correct</button>
+            <button class="btn btn-sm btn-outline-danger" name="feedback" value="incorrect">Incorrect</button>
+            <button class="btn btn-sm btn-outline-secondary" name="feedback" value="unsure">Unsure</button>
+        </form>
+    </div></div>
+</div></div>
+{% endblock %}

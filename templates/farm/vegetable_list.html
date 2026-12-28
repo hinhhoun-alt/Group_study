@@ -1,0 +1,19 @@
+{% extends "accounts/base.html" %}
+{% block title %}Crops - SmartFarm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Vegetables and crops</h1>
+    <a class="btn btn-success" href="{% url 'farm:vegetable_add' %}">Add vegetable</a>
+</div>
+<div class="row g-3">
+{% for vegetable in vegetables %}
+    <div class="col-md-6 col-lg-4"><div class="card h-100"><div class="card-body">
+        <h2 class="h5">{{ vegetable.name }}</h2>
+        <p class="mb-1">{{ vegetable.category }} · {{ vegetable.area_sqm }} m²</p>
+        <p class="text-muted">{{ vegetable.plot_name|default:"No plot specified" }}</p>
+        <a class="btn btn-sm btn-outline-success" href="{% url 'farm:vegetable_detail' vegetable.pk %}">View</a>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'farm:vegetable_edit' vegetable.pk %}">Edit</a>
+    </div></div></div>
+{% empty %}<div class="col-12"><div class="alert alert-light">No crop records yet.</div></div>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "accounts/base.html" %}
+{% block title %}Your Cart - SmartFarm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Your cart</h1>
+    <a class="btn btn-outline-success" href="{% url 'storefront' %}">Continue shopping</a>
+</div>
+{% for group in seller_groups %}
+<section class="card shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h2 class="h5 mb-0">From {{ group.owner.full_name|default:group.owner.username }}</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Produce</th><th>Price</th><th style="width: 190px">Quantity</th><th>Subtotal</th><th></th></tr></thead>
+            <tbody>
+                {% for item in group.items %}
+                <tr>
+                    <td>{{ item.product.name }}<div class="small text-muted">{{ item.product.category }}</div></td>
+                    <td>{{ item.product.unit_price }} / {{ item.product.unit }}</td>
+                    <td>
+                        <form method="post" action="{% url 'store_cart_update' item.product.pk %}" class="d-flex gap-2">
+                            {% csrf_token %}
+                            <input class="form-control form-control-sm" type="number" name="quantity" min="0.01" max="{{ item.product.stock_quantity }}" step="0.01" value="{{ item.quantity }}" required aria-label="Quantity for {{ item.product.name }}">
+                            <button class="btn btn-sm btn-outline-success" type="submit">Update</button>
+                        </form>
+                    </td>
+                    <td>{{ item.subtotal }}</td>
+                    <td>
+                        <form method="post" action="{% url 'store_cart_remove' item.product.pk %}">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot><tr><th colspan="3" class="text-end">Total</th><th>{{ group.total }}</th><th></th></tr></tfoot>
+        </table>
+    </div>
+    <div class="card-body text-end">
+        <a class="btn btn-success" href="{% url 'store_checkout' group.owner.pk %}">Checkout with this farm</a>
+        <p class="small text-muted mt-2 mb-0">Orders are checked out one farm at a time.</p>
+    </div>
+</section>
+{% empty %}
+<div class="card border-0 shadow-sm"><div class="card-body text-center py-5">
+    <h2 class="h5">Your cart is empty</h2>
+    <p class="text-muted">Browse fresh produce from local farms.</p>
+    <a class="btn btn-success" href="{% url 'storefront' %}">Explore the market</a>
+</div></div>
+{% endfor %}
+{% endblock %}
